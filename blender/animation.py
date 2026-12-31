@@ -1,8 +1,8 @@
 """Camera path, assembly and water timing of the whole sequence.
 
 The timeline has 184 frames in two acts; picture_times() lists what is rendered. Act one builds the well from the parts named in the
-project sheet; act two runs water through it. The website scrubs through the
-frames while scrolling and reads the label positions from labels.json.
+project sheet; act two runs water through it. video/plan_film.py decides how
+fast the pictures play and passes the label positions on to the website.
 """
 import json
 import math
@@ -16,7 +16,7 @@ import tower
 
 LAST_FRAME = 183
 # Where the camera travels far, more pictures are rendered per timeline frame
-# so that scrolling stays smooth: (from, to, pictures per frame).
+# so that movement stays smooth: (from, to, pictures per frame).
 FINE_RANGES = ((0, 2, 2), (2, 11, 6), (11, 27, 2), (27, 35, 5), (35, 64, 2), (66, 86, 2),
                (94, 105, 3), (109, 122, 3), (122, 130, 5), (130, 136, 2), (136, 144, 3),
                (144, 151, 5), (151, 157, 2), (170, 181, 2))

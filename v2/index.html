@@ -15,7 +15,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231c66ad' d='M16 2c6 8 10 13 10 18a10 10 0 0 1-20 0C6 15 10 10 16 2z'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/sourceserif4-italic-400700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/fonts.css">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <a class="skip" href="#progetto" data-en="Skip to content">Vai al contenuto</a>
@@ -100,15 +100,15 @@
     <picture><source type="image/avif" srcset="../assets/hd/trivella-1200.avif 1200w, ../assets/hd/trivella-2000.avif 2000w, ../assets/hd/trivella-3000.avif 3000w" sizes="(max-width:760px) 100vw, max(46vw, 70vh)"><img src="../assets/img/trivella.webp" srcset="../assets/img/trivella-s.webp 900w, ../assets/img/trivella.webp 1600w" sizes="(max-width:760px) 100vw, 46vw" alt="Una bambina con un secchio arancione davanti a una trivella per pozzi" width="1600" height="2400" loading="lazy"></picture>
     <div>
       <h2 data-en="The good water is further down.">L’acqua buona è più in basso.</h2>
-      <p data-en="A well reaches the water that rock has protected, far from what flows on the surface. Keep scrolling to watch it being built, piece by piece.">Un pozzo raggiunge l’acqua che la roccia ha protetto, lontano da ciò che scorre in superficie. Continua a scorrere per vederlo nascere, un pezzo alla volta.</p>
+      <p data-en="A well reaches the water that rock has protected, far from what flows on the surface. Watch it being built, piece by piece.">Un pozzo raggiunge l’acqua che la roccia ha protetto, lontano da ciò che scorre in superficie. Guardalo nascere, un pezzo alla volta.</p>
     </div>
   </section>
 
   <section class="well" id="pozzo" aria-label="Il pozzo">
     <div class="stage">
-      <canvas class="film" aria-hidden="true"></canvas>
+      <video class="film" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
       <div class="tags" aria-hidden="true">
-        <span class="tag" data-point="aquifer" data-show="46-66"><b data-en="Aquifer">Falda freatica</b></span>
+        <span class="tag" data-point="aquifer" data-show="44-52 62-82"><b data-en="Aquifer">Falda freatica</b></span>
         <span class="tag" data-point="casing" data-show="100-122"><b data-en="PVC pipes">Tubazioni in PVC</b></span>
         <span class="tag" data-point="slots" data-show="72-98 334-372"><b data-en="Perforated pipes">Tubazioni perforate</b></span>
         <span class="tag tag-left" data-point="pump" data-show="84-99 339-378"><b data-en="Submersible pump">Pompa sommersa</b></span>
@@ -127,41 +127,43 @@
         <button type="button"><i></i><span data-en="Solar panels">Pannelli solari</span></button>
         <button type="button"><i></i><span data-en="To the families">Alle famiglie</span></button>
       </div>
-      <a class="stage-skip" href="#scheda" data-en="Skip the animation">Salta l’animazione</a>
+      <button class="stage-play" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="icon-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="icon-play" d="M8 5v14l11-7z"/><path class="icon-replay" d="M12 5V1.5L7 6l5 4.5V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z"/></svg>
+        <span class="sr" data-en="Play the animation">Riproduci l’animazione</span>
+      </button>
       <p class="stage-note" data-en="3D rendering, not the final design">Rendering 3D, non è il progetto definitivo</p>
-      <div class="stage-load" aria-hidden="true"><i></i></div>
     </div>
     <ol class="chapters">
-      <li class="chapter" data-from="0" data-to="95" data-length="190">
-        <img class="chapter-still" src="frames/wide/088.avif" alt="" width="1600" height="900" loading="lazy">
+      <li class="chapter">
+        <img class="chapter-still" src="film/088.avif" alt="" width="1600" height="900" loading="lazy">
         <div class="chapter-copy">
           <h3 data-en="First, find the water">Prima si trova l’acqua</h3>
           <p data-en="The geophysical survey looks for a reliable aquifer and tells us how deep to go. Then comes the drilling, the PVC pipes and the submersible pump.">Lo studio geofisico cerca una falda affidabile e dice quanto scendere. Poi si perfora, si posano le tubazioni in PVC e si installa la pompa sommersa.</p>
         </div>
       </li>
-      <li class="chapter" data-from="95" data-to="192" data-length="120">
-        <img class="chapter-still" src="frames/wide/190.avif" alt="" width="1600" height="900" loading="lazy">
+      <li class="chapter">
+        <img class="chapter-still" src="film/190.avif" alt="" width="1600" height="900" loading="lazy">
         <div class="chapter-copy">
           <h3 data-en="Then come the parts">Poi arrivano i pezzi</h3>
           <p data-en="Four footings, the technical room, reinforced concrete columns, two 3,000-litre tanks and the solar panels.">Quattro plinti, il locale tecnico, i pilastri in cemento armato, due serbatoi da 3.000 litri e i pannelli solari.</p>
         </div>
       </li>
-      <li class="chapter" data-from="192" data-to="236" data-length="80">
-        <img class="chapter-still" src="frames/wide/234.avif" alt="" width="1600" height="900" loading="lazy">
+      <li class="chapter">
+        <img class="chapter-still" src="film/234.avif" alt="" width="1600" height="900" loading="lazy">
         <div class="chapter-copy">
           <h3 data-en="And it becomes a well">E diventa un pozzo</h3>
           <p data-en="Every part finds its place. The finished tower will stand at least nine metres tall.">Ogni parte trova il suo posto. La torre finita sarà alta almeno nove metri.</p>
         </div>
       </li>
-      <li class="chapter" data-from="236" data-to="431" data-length="160">
-        <img class="chapter-still" src="frames/wide/384.avif" alt="" width="1600" height="900" loading="lazy">
+      <li class="chapter">
+        <img class="chapter-still" src="film/384.avif" alt="" width="1600" height="900" loading="lazy">
         <div class="chapter-copy">
           <h3 data-en="The sun lifts the water">Il sole fa salire l’acqua</h3>
           <p data-en="The panels power the pump. Water passes through the perforated pipes and is lifted to the tank in the tower.">I pannelli danno energia alla pompa. L’acqua passa dalle tubazioni perforate e viene sollevata fino al serbatoio della torre.</p>
         </div>
       </li>
-      <li class="chapter" data-from="431" data-to="474" data-length="100">
-        <img class="chapter-still" src="frames/wide/474.avif" alt="" width="1600" height="900" loading="lazy">
+      <li class="chapter">
+        <img class="chapter-still" src="film/474.avif" alt="" width="1600" height="900" loading="lazy">
         <div class="chapter-copy">
           <h3 data-en="And it reaches the families">E arriva alle famiglie</h3>
           <p data-en="A pipe from the tower lets families use the drinking water. It will be safe to drink after the laboratory tests.">Dalla torre, una tubazione permette alle famiglie di usare l’acqua potabile. Sarà bevibile dopo le analisi di laboratorio.</p>
@@ -230,6 +232,6 @@
     <p data-en="Map data: Natural Earth.">Dati della mappa: Natural Earth.</p>
   </div>
 </footer>
-<script src="main.js?v=9"></script>
+<script src="main.js?v=12"></script>
 </body>
 </html>

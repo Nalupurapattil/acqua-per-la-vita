@@ -1,22 +1,17 @@
 /**
- * Acqua per la vita, version 2: language switch, menu, share button and the
- * scroll-driven scenes. The well animation is a sequence of rendered frames
- * drawn on a canvas; its labels follow positions exported from Blender.
+ * Acqua per la vita, version 2: language switch, menu, share button, the well
+ * film and the scenes that follow the scroll. The film is a video that plays
+ * once when it comes on screen, then rests on its last picture; its texts and
+ * labels follow the video's clock.
  */
 (() => {
   'use strict';
 
-  const FRAME_COUNT = 475;
-  /** Decoded frames kept around the current one; more would exhaust phone memory. */
-  const DECODE_AHEAD = 10;
-  const PARALLEL_DOWNLOADS = 8;
-  /** Share of each step spent moving; the rest holds still for reading. */
-  const MOVING_SHARE = 0.88;
-  /** How quickly the film catches up with the scroll, in milliseconds. */
-  const FILM_EASE_MS = 170;
-  /** Once the drill has reached the water, the page climbs to this frame by itself. */
-  const GLIDE_TO_FRAME = 154;
-  const GLIDE_MS = 6500;
+  /** Changes with every new version of the film, so browsers fetch it again. */
+  const FILM_VERSION = 1;
+  /** Share of the section that must be on screen for the film to run. */
+  const FILM_VISIBLE_SHARE = 0.4;
+  const HEVC = 'video/mp4; codecs="hvc1.1.6.L123.B0"';
   /** Connecting line of a label plus a margin, in pixels (line widths are set in style.css). */
   const LABEL_REACH = 60;
   const LABEL_REACH_NARROW = 34;
@@ -88,17 +83,9 @@
   const well = find('.well');
   const stage = find('.stage');
   const film = find('.film');
-  const filmContext = film.getContext('2d');
-  const chapters = findAll('.chapter').map((element) => ({
-    element, from: +element.dataset.from, to: +element.dataset.to, length: +element.dataset.length,
-  }));
-  // Steps with more movement get more scroll; positions are shares of the whole scene.
-  const totalLength = chapters.reduce((sum, chapter) => sum + chapter.length, 0);
-  chapters.reduce((start, chapter) => {
-    chapter.start = start;
-    chapter.share = chapter.length / totalLength;
-    return start + chapter.share;
-  }, 0);
+  const playButton = find('.stage-play');
+  const chapters = findAll('.chapter');
+  const stepButtons = findAll('.steps button');
   const tags = findAll('.tag').map((element) => ({
     element,
     name: element.firstElementChild,
@@ -106,147 +93,132 @@
     ranges: element.dataset.show.split(' ').map((range) => range.split('-').map(Number)),
     onLeft: element.classList.contains('tag-left'),
   }));
-  const stepButtons = findAll('.steps button');
-  const loadBar = find('.stage-load i');
   const portrait = matchMedia('(max-aspect-ratio: 4/5)');
 
   let format = null;
-  let files = [];
-  let bitmaps = new Map();
-  let decoding = new Set();
-  let tracks = null;
-  let shownFrame = 0;
-  let wantedFrame = 0;
-  let lastPaint = 0;
-  let filmStarted = false;
-  let paintedKey = '';
+  let timing = null;
+  let filmOnScreen = false;
+  // Visitors who asked their browser to save data start the film themselves.
+  let pausedByReader = Boolean(navigator.connection?.saveData);
 
-  /** Orders frames coarse to fine, so a fast scroll always has something close. */
-  function loadingOrder() {
-    const order = [];
-    for (const step of [16, 8, 4, 2, 1]) {
-      for (let frame = 0; frame < FRAME_COUNT; frame += step) {
-        if (!order.includes(frame)) order.push(frame);
-      }
-    }
-    return order;
-  }
-
-  /** Downloads the sequence that fits the screen shape. */
-  async function loadFilm() {
+  /** Loads the film that fits the screen shape, keeping the current moment. */
+  function loadFilm() {
     const chosen = portrait.matches ? 'tall' : 'wide';
     if (chosen === format) return;
+    const moment = film.currentTime || 0;
     format = chosen;
-    files = new Array(FRAME_COUNT);
-    bitmaps.forEach((bitmap) => bitmap.close());
-    bitmaps = new Map();
-    decoding = new Set();
-    paintedKey = '';
-    const queue = loadingOrder();
-    let done = 0;
-    fetch(`frames/${chosen}.json?v=9`).then((response) => response.json()).then((data) => {
-      if (format === chosen) tracks = data;
-      update();
-    }).catch(() => { tracks = null; });
-
-    async function worker() {
-      while (queue.length && format === chosen) {
-        const frame = queue.shift();
-        try {
-          const response = await fetch(`frames/${chosen}/${String(frame).padStart(3, '0')}.avif?v=9`);
-          if (!response.ok) throw new Error(`Frame ${frame}: ${response.status}`);
-          const blob = await response.blob();
-          if (format !== chosen) return;
-          files[frame] = blob;
-        } catch {
-          // A missing frame is not fatal: the nearest one is shown instead.
-        }
-        done += 1;
-        loadBar.style.transform = `scaleX(${done / FRAME_COUNT})`;
-        if (done === FRAME_COUNT) stage.classList.add('loaded');
-        requestTick();
-      }
-    }
-    await Promise.all(Array.from({ length: PARALLEL_DOWNLOADS }, worker));
+    timing = null;
+    // HEVC is lighter; browsers that cannot play it get H.264, which works everywhere.
+    const codec = film.canPlayType(HEVC) ? 'hevc' : 'h264';
+    film.poster = `film/${chosen}-poster.avif?v=${FILM_VERSION}`;
+    film.src = `film/${chosen}-${codec}.mp4?v=${FILM_VERSION}`;
+    film.preload = pausedByReader ? 'none' : 'auto';
+    if (moment) film.currentTime = moment;
+    fetch(`film/${chosen}.json?v=${FILM_VERSION}`).then((response) => response.json()).then((data) => {
+      if (format !== chosen) return;
+      timing = data;
+      showMoment(film.currentTime);
+    }).catch(() => { /* Without the timing file the film still plays, only without texts in step. */ });
+    runFilm();
   }
 
-  /** Finds the closest frame that satisfies a test. */
-  function nearestFrame(target, isReady) {
-    for (let distance = 0; distance < FRAME_COUNT; distance += 1) {
-      if (isReady(target - distance)) return target - distance;
-      if (isReady(target + distance)) return target + distance;
+  /** Plays while the section is on screen, unless the reader paused it. */
+  function runFilm() {
+    if (!format) return;
+    if (!filmOnScreen || pausedByReader) {
+      film.pause();
+      // A finished film starts over the next time the reader comes by.
+      if (film.ended && !filmOnScreen) film.currentTime = 0;
+      return;
     }
-    return -1;
+    if (film.ended) return;
+    // Power saving can forbid automatic playback; the play button then starts it.
+    film.play().catch(() => showPlayState());
   }
 
-  /** Decodes frames near the current one and frees the far ones. */
-  function keepDecoded(current) {
-    const wanted = new Set();
-    const closest = nearestFrame(current, (frame) => files[frame]);
-    if (closest >= 0) wanted.add(closest);
-    for (let offset = 0; offset <= DECODE_AHEAD; offset += 1) {
-      for (const frame of [current + offset, current - offset]) if (files[frame]) wanted.add(frame);
-    }
-    for (const [frame, bitmap] of bitmaps) {
-      if (!wanted.has(frame) && Math.abs(frame - current) > DECODE_AHEAD + 4 && bitmaps.size > 1) {
-        bitmap.close();
-        bitmaps.delete(frame);
-      }
-    }
-    const decodingFormat = format;
-    for (const frame of wanted) {
-      if (bitmaps.has(frame) || decoding.has(frame)) continue;
-      decoding.add(frame);
-      createImageBitmap(files[frame]).then((bitmap) => {
-        if (format !== decodingFormat) {
-          bitmap.close();
-          return;
-        }
-        decoding.delete(frame);
-        bitmaps.set(frame, bitmap);
-        requestTick();
-      }).catch(() => decoding.delete(frame));
-    }
+  /** Keeps the button in line with what the film is doing. */
+  function showPlayState() {
+    stage.classList.toggle('paused', film.paused && !film.ended);
+    stage.classList.toggle('ended', film.ended);
+    playButton.setAttribute('aria-pressed', String(!film.paused));
   }
 
-  /** Returns how the frame covers the stage, like CSS object-fit: cover. */
+  /** Follows every picture of the video. */
+  function followFilm(now, frame) {
+    showMoment(frame ? frame.mediaTime : film.currentTime);
+    if (!film.paused) watchNextPicture();
+  }
+  let watching = 0;
+
+  /** Asks to be called at the next picture; older browsers use the screen refresh. */
+  function watchNextPicture() {
+    if (film.requestVideoFrameCallback) {
+      film.cancelVideoFrameCallback(watching);
+      watching = film.requestVideoFrameCallback(followFilm);
+      return;
+    }
+    cancelAnimationFrame(watching);
+    watching = requestAnimationFrame(() => followFilm());
+  }
+
+  film.addEventListener('play', () => { showPlayState(); watchNextPicture(); });
+  film.addEventListener('pause', showPlayState);
+  film.addEventListener('ended', showPlayState);
+  film.addEventListener('seeked', () => { showPlayState(); showMoment(film.currentTime); });
+
+  /** Starts or stops the film at the reader's request. */
+  function togglePlay() {
+    pausedByReader = !film.paused && !film.ended;
+    if (pausedByReader) film.pause();
+    else film.play().catch(showPlayState);
+  }
+  playButton.addEventListener('click', togglePlay);
+  // Browsers may stop a silent video in a hidden tab; it goes on when the reader returns.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) runFilm(); });
+
+  stepButtons.forEach((button, index) => button.addEventListener('click', () => {
+    if (!timing) return;
+    film.currentTime = timing.starts[index] + 0.02;
+    pausedByReader = false;
+    film.play().catch(showPlayState);
+  }));
+
+  /** Shows the text, progress and labels that belong to a moment of the film. */
+  function showMoment(seconds) {
+    if (!timing) return;
+    const { starts, duration, rate, pictures } = timing;
+    let active = 0;
+    starts.forEach((start, index) => { if (seconds >= start) active = index; });
+    chapters.forEach((chapter, index) => {
+      const end = index + 1 < starts.length ? starts[index + 1] : duration;
+      chapter.classList.toggle('on', index === active);
+      stepButtons[index].classList.toggle('on', index === active);
+      stepButtons[index].firstElementChild.style.setProperty('--done', clamp((seconds - starts[index]) / (end - starts[index])));
+    });
+    // The timing file says which rendered picture is on screen; labels are tied to pictures.
+    const sample = Math.min(seconds * rate, pictures.length - 1);
+    const before = pictures[Math.floor(sample)];
+    const after = pictures[Math.min(Math.floor(sample) + 1, pictures.length - 1)];
+    placeTags(before + (after - before) * (sample % 1));
+  }
+
+  /** Returns how a picture covers the stage, like CSS object-fit: cover. */
   function coverBox(width, height, stageWidth, stageHeight) {
     const scale = Math.max(stageWidth / width, stageHeight / height);
     return { x: (stageWidth - width * scale) / 2, y: (stageHeight - height * scale) / 2, width: width * scale, height: height * scale };
   }
 
-  /** Draws the frame closest to the requested one. */
-  function paintFilm(frame) {
-    const shown = nearestFrame(frame, (candidate) => bitmaps.has(candidate));
-    if (shown < 0) return;
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    const width = Math.round(film.clientWidth * ratio);
-    const height = Math.round(film.clientHeight * ratio);
-    const key = `${format} ${shown} ${width} ${height}`;
-    if (key === paintedKey) return;
-    if (film.width !== width || film.height !== height) {
-      film.width = width;
-      film.height = height;
-    }
-    const bitmap = bitmaps.get(shown);
-    const box = coverBox(bitmap.width, bitmap.height, width, height);
-    filmContext.imageSmoothingQuality = 'high';
-    filmContext.drawImage(bitmap, box.x, box.y, box.width, box.height);
-    paintedKey = key;
-  }
-
   /** Places the part names on top of the film. */
   function placeTags(frame) {
-    if (!tracks) return;
     const width = film.clientWidth;
     const height = film.clientHeight;
-    const box = format === 'tall' ? coverBox(720, 1280, width, height) : coverBox(1600, 900, width, height);
+    const box = format === 'tall' ? coverBox(9, 16, width, height) : coverBox(16, 9, width, height);
     const whole = Math.floor(frame);
     const part = frame - whole;
     for (const tag of tags) {
-      const track = tracks[tag.point];
+      const track = timing.points[tag.point];
       const here = track[whole];
-      const next = track[Math.min(whole + 1, FRAME_COUNT - 1)];
+      const next = track[Math.min(whole + 1, track.length - 1)];
       const x = box.x + (here[0] + (next[0] - here[0]) * part) * box.width;
       const pointY = box.y + (here[1] + (next[1] - here[1]) * part) * box.height;
       // A name only shows while its part is really in the picture.
@@ -263,94 +235,6 @@
       tag.element.style.transform = `translate(${left.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
   }
-
-  /** Works out the frame that matches the scroll position and marks the current step. */
-  function frameFromScroll() {
-    const distance = well.offsetHeight - stage.offsetHeight;
-    const position = clamp(-well.getBoundingClientRect().top / distance);
-    let active = chapters[0];
-    for (const chapter of chapters) if (chapter.start <= position) active = chapter;
-    chapters.forEach((chapter, index) => {
-      const progress = clamp((position - chapter.start) / chapter.share);
-      chapter.element.classList.toggle('on', chapter === active);
-      stepButtons[index].classList.toggle('on', chapter === active);
-      stepButtons[index].firstElementChild.style.setProperty('--done', progress);
-    });
-    const moving = clamp((position - active.start) / active.share / MOVING_SHARE);
-    return active.from + (active.to - active.from) * moving;
-  }
-
-  // Jumping to a step lands where its movement has finished, so the text matches the picture.
-  stepButtons.forEach((button, index) => button.addEventListener('click', () => {
-    const { start, share } = chapters[index];
-    const distance = well.offsetHeight - stage.offsetHeight;
-    const top = well.getBoundingClientRect().top + scrollY;
-    pauseGlide();
-    scrollTo({ top: top + (start + share * MOVING_SHARE) * distance });
-  }));
-
-  // ---------- the page climbs out of the hole by itself ----------
-
-  let gliding = false;
-  let glideReady = true;
-  let glidePausedUntil = 0;
-  let fingersDown = 0;
-  let lastScrollY = scrollY;
-
-  /** Keeps the automatic climb off while a link or button moves the page. */
-  function pauseGlide() {
-    gliding = false;
-    glidePausedUntil = performance.now() + 2500;
-  }
-
-  /** Starts the climb when the reader scrolls down past the end of the drilling. */
-  function watchForGlide() {
-    const goingDown = scrollY > lastScrollY;
-    lastScrollY = scrollY;
-    if (gliding) return;
-    const distance = well.offsetHeight - stage.offsetHeight;
-    const wellTop = well.getBoundingClientRect().top + scrollY;
-    const [drilling, parts] = chapters;
-    const begin = wellTop + (drilling.start + drilling.share * MOVING_SHARE) * distance;
-    const moved = (GLIDE_TO_FRAME - parts.from) / (parts.to - parts.from) * MOVING_SHARE;
-    const finish = wellTop + (parts.start + parts.share * moved) * distance;
-    if (scrollY < begin) glideReady = true;
-    if (!glideReady || !goingDown || fingersDown || scrollY < begin || scrollY > finish) return;
-    if (performance.now() < glidePausedUntil) return;
-    glideReady = false;
-    glide(scrollY, finish);
-  }
-
-  /** Scrolls gently from one position to another until the reader takes over. */
-  function glide(from, to) {
-    gliding = true;
-    const started = performance.now();
-    addEventListener('wheel', steer, { passive: false });
-    const step = (now) => {
-      const progress = clamp((now - started) / GLIDE_MS);
-      if (gliding) scrollTo({ top: from + (to - from) * (0.5 - Math.cos(Math.PI * progress) / 2), behavior: 'instant' });
-      if (gliding && progress < 1) {
-        requestAnimationFrame(step);
-        return;
-      }
-      gliding = false;
-      removeEventListener('wheel', steer);
-    };
-    requestAnimationFrame(step);
-  }
-
-  /** Scrolling on keeps the climb going; scrolling back gives control back. */
-  function steer(event) {
-    if (event.deltaY < 0) gliding = false;
-    else event.preventDefault();
-  }
-
-  addEventListener('touchstart', (event) => { fingersDown = event.touches.length; gliding = false; }, { passive: true });
-  for (const type of ['touchend', 'touchcancel']) {
-    addEventListener(type, (event) => { fingersDown = event.touches.length; requestTick(); }, { passive: true });
-  }
-  addEventListener('keydown', () => { gliding = false; });
-  addEventListener('click', (event) => { if (event.target.closest('a[href^="#"]')) pauseGlide(); });
 
   // ---------- the 400 dots ----------
 
@@ -422,40 +306,29 @@
 
     const dotBox = dotField.getBoundingClientRect();
     paintDots(Math.round(DOT_TOTAL * clamp((viewHeight * 0.88 - dotBox.top) / (viewHeight * 0.6))));
-
-    if (wellBox.top > viewHeight || wellBox.bottom < 0 || !filmStarted) return;
-    wantedFrame = frameFromScroll();
-    watchForGlide();
-    // The picture trails the scroll slightly, which smooths out mouse wheels.
-    const now = performance.now();
-    const elapsed = Math.min(now - lastPaint, 50);
-    lastPaint = now;
-    const gap = wantedFrame - shownFrame;
-    shownFrame = Math.abs(gap) < 0.05 || Math.abs(gap) > 120 ? wantedFrame : shownFrame + gap * (1 - Math.exp(-elapsed / FILM_EASE_MS));
-    const whole = Math.round(shownFrame);
-    keepDecoded(whole);
-    paintFilm(whole);
-    placeTags(shownFrame);
-    if (shownFrame !== wantedFrame) requestTick();
   }
 
   addEventListener('scroll', requestTick, { passive: true });
-  addEventListener('resize', requestTick);
+  addEventListener('resize', () => {
+    requestTick();
+    showMoment(film.currentTime);
+  });
   addEventListener('load', requestTick);
 
-  /** Starts downloading the film shortly before it is needed. */
-  function startFilm() {
-    if (filmStarted || prefersStill) return;
-    filmStarted = true;
-    loadFilm();
-    portrait.addEventListener('change', loadFilm);
+  if (!prefersStill) {
+    // The download starts shortly before the film is needed.
+    new IntersectionObserver(([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      loadFilm();
+      portrait.addEventListener('change', loadFilm);
+      observer.disconnect();
+    }, { rootMargin: '1500px 0px' }).observe(well);
+    new IntersectionObserver((entries) => {
+      // A fast scroll reports several positions at once; the last one counts.
+      filmOnScreen = entries[entries.length - 1].intersectionRatio >= FILM_VISIBLE_SHARE;
+      runFilm();
+    }, { threshold: [0, FILM_VISIBLE_SHARE] }).observe(stage);
   }
-  new IntersectionObserver(([entry], observer) => {
-    if (!entry.isIntersecting) return;
-    startFilm();
-    observer.disconnect();
-  }, { rootMargin: '2500px 0px' }).observe(well);
-  findAll('a[href="#pozzo"]').forEach((link) => link.addEventListener('click', startFilm));
 
   // A fully clipped element never intersects, so its parent is observed instead.
   findAll('.rv').forEach((element) => {
