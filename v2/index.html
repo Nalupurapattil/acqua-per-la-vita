@@ -1,21 +1,23 @@
 <!DOCTYPE html>
-<!-- Acqua per la vita, version 2. Version 1 stays at the site root. Photos, map and fonts are shared from ../assets. -->
+<!-- Acqua per la vita, version 2: version 1 with the project details and a player for the film of the tank.
+     It shares styles, script, photos and fonts with version 1 (../assets); style.css and player.js here only add to them. -->
 <html lang="it">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Acqua per la vita – Progetto Camerun</title>
-<meta name="description" content="Un pozzo con torre, serbatoi e pannelli solari per la comunità di Kambèlè, in Camerun. Guarda come nasce e come funziona.">
+<meta name="description" content="Un pozzo con torre, serbatoi e pannelli solari per la comunità di Kambèlè, in Camerun.">
 <!-- Client preview: remove this line when the site goes live -->
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#14284f">
 <meta property="og:title" content="Acqua per la vita – Progetto Camerun">
-<meta property="og:description" content="Un pozzo per la comunità di Kambèlè, in Camerun. Guarda come nasce e come funziona.">
+<meta property="og:description" content="Un pozzo per la comunità di Kambèlè, in Camerun.">
 <meta property="og:image" content="https://nalupurapattil.github.io/acqua-per-la-vita/assets/img/og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231c66ad' d='M16 2c6 8 10 13 10 18a10 10 0 0 1-20 0C6 15 10 10 16 2z'/%3E%3C/svg%3E">
 <link rel="preload" href="../assets/fonts/sourceserif4-italic-400700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/fonts.css">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="../assets/style.css?v=3">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <a class="skip" href="#progetto" data-en="Skip to content">Vai al contenuto</a>
@@ -24,10 +26,10 @@
   <a class="brand" href="#inizio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c6 8 10 13 10 18a10 10 0 0 1-20 0C6 15 10 10 16 2z"/></svg><span>Acqua per la vita</span></a>
   <div class="tools">
     <nav aria-label="Menu">
-        <a href="#progetto" data-en="The project">Il progetto</a>
-        <a href="#kambele" data-en="Why Kambèlè">Perché Kambèlè</a>
-        <a href="#pozzo" data-en="The well">Il pozzo</a>
-        <a href="#scheda" data-en="In numbers">In numeri</a>
+      <a href="#progetto" data-en="The project">Il progetto</a>
+      <a href="#kambele" data-en="Why Kambèlè">Perché Kambèlè</a>
+      <a href="#pozzo" data-en="The well">Il pozzo</a>
+      <a href="#serbatoio" data-en="The tank">Il serbatoio</a>
     </nav>
     <div class="lang" role="group" aria-label="Lingua / Language">
       <button data-lang="it" aria-pressed="true" aria-label="Italiano">IT</button><button data-lang="en" aria-pressed="false" aria-label="English">EN</button>
@@ -38,10 +40,10 @@
 <dialog class="menu" aria-label="Menu"><div>
   <button data-en="Close">Chiudi</button>
   <nav>
-        <a href="#progetto" data-en="The project">Il progetto</a>
-        <a href="#kambele" data-en="Why Kambèlè">Perché Kambèlè</a>
-        <a href="#pozzo" data-en="The well">Il pozzo</a>
-        <a href="#scheda" data-en="In numbers">In numeri</a>
+      <a href="#progetto" data-en="The project">Il progetto</a>
+      <a href="#kambele" data-en="Why Kambèlè">Perché Kambèlè</a>
+      <a href="#pozzo" data-en="The well">Il pozzo</a>
+      <a href="#serbatoio" data-en="The tank">Il serbatoio</a>
   </nav>
 </div></dialog>
 
@@ -49,35 +51,30 @@
   <section class="hero" id="inizio">
     <picture><source media="(max-width:760px)" type="image/avif" srcset="../assets/hd/pompa-m-1200.avif 1200w, ../assets/hd/pompa-m-1920.avif 1920w" sizes="90vh"><source type="image/avif" srcset="../assets/hd/pompa-1600.avif 1600w, ../assets/hd/pompa-2600.avif 2600w, ../assets/hd/pompa-3840.avif 3840w" sizes="max(100vw, 168vh)"><img src="../assets/img/pompa.webp" srcset="../assets/img/pompa-s.webp 1400w, ../assets/img/pompa.webp 2600w" sizes="100vw" alt="Un bambino beve acqua dalle mani accanto a una pompa manuale, in un villaggio" width="2600" height="1733" fetchpriority="high"></picture>
     <div class="hero-copy">
-      <h1>Acqua<br>per la vita</h1>
-      <div class="hero-side">
+      <h1 aria-label="Acqua per la vita"><span class="w" style="--i:0"><span>Acqua</span></span> <span class="w" style="--i:1"><span>per</span></span> <span class="w" style="--i:2"><span>la</span></span> <span class="w" style="--i:3"><span>vita</span></span></h1>
+      <div class="hero-row">
         <p data-en="Project Cameroon: a well for the community of Kambèlè.">Progetto Camerun: un pozzo per la comunità di Kambèlè.</p>
-        <a class="btn" href="#pozzo" data-en="See how it is built">Guarda come nasce</a>
+        <a class="btn" href="#pozzo" data-en="Follow the water">Segui l’acqua</a>
       </div>
     </div>
   </section>
 
   <section class="say" id="progetto">
-    <h2 class="big" data-en="Building a well for the community of Kambèlè, in Cameroon. Clean water, health and hope for the village.">Realizzazione di un pozzo per la comunità di Kambèlè, in Camerun. Acqua pulita, salute e speranza per il villaggio.</h2>
-    <figure class="rv"><picture><source type="image/avif" srcset="../assets/hd/bici-900.avif 900w, ../assets/hd/bici-1500.avif 1500w, ../assets/hd/bici-2400.avif 2400w" sizes="(max-width:760px) 100vw, 36vw"><img src="../assets/img/bici.webp" srcset="../assets/img/bici-s.webp 800w, ../assets/img/bici.webp 1500w" sizes="(max-width:760px) 100vw, 36vw" alt="Due ragazzi spingono una bicicletta carica di taniche gialle su una strada di terra" width="1500" height="1909" loading="lazy"></picture></figure>
-    <div class="by">
-      <p data-en="The project covers everything that lies between the aquifer and water for the families: the survey of the ground, the borehole, a tower with its tanks, and solar panels to run the pump.">Il progetto comprende tutto quello che sta tra la falda e l’acqua per le famiglie: lo studio del terreno, la perforazione, una torre con i serbatoi e i pannelli solari che fanno girare la pompa.</p>
-      <p data-en="The pump runs on the sun. The tower keeps the water ready for when it is needed.">La pompa funziona con il sole. La torre tiene l’acqua pronta per quando serve.</p>
+    <div>
+      <h2 class="big" data-en="Building a well for the community of Kambèlè, in Cameroon. Clean water, health and hope for the village.">Realizzazione di un pozzo per la comunità di Kambèlè, in Camerun. Acqua pulita, salute e speranza per il villaggio.</h2>
+      <p class="by" data-en="The project covers everything that lies between the aquifer and water for the families: the survey of the ground, the borehole, a tower with its tanks, and solar panels to run the pump.">Il progetto comprende tutto quello che sta tra la falda e l’acqua per le famiglie: lo studio del terreno, la perforazione, una torre con i serbatoi e i pannelli solari che fanno girare la pompa.</p>
     </div>
+    <figure class="rv"><picture><source type="image/avif" srcset="../assets/hd/bici-900.avif 900w, ../assets/hd/bici-1500.avif 1500w, ../assets/hd/bici-2400.avif 2400w" sizes="(max-width:760px) 100vw, 36vw"><img src="../assets/img/bici.webp" srcset="../assets/img/bici-s.webp 800w, ../assets/img/bici.webp 1500w" sizes="(max-width:760px) 100vw, 36vw" alt="Due ragazzi spingono una bicicletta carica di taniche gialle su una strada di terra" width="1500" height="1909" loading="lazy"></picture></figure>
   </section>
 
   <section class="river" id="kambele">
     <picture><source media="(max-width:760px)" type="image/avif" srcset="../assets/hd/fiume-m-1000.avif 1000w, ../assets/hd/fiume-m-1700.avif 1700w" sizes="60vh"><source type="image/avif" srcset="../assets/hd/fiume-1600.avif 1600w, ../assets/hd/fiume-2600.avif 2600w, ../assets/hd/fiume-3840.avif 3840w" sizes="max(100vw, 180vh)"><img src="../assets/img/fiume.webp" srcset="../assets/img/fiume-s.webp 1400w, ../assets/img/fiume.webp 2600w" sizes="100vw" alt="Una persona china sull’acqua scura di un fiume" width="2600" height="1733" loading="lazy"></picture>
     <div class="river-copy">
       <h2 data-en="Here, river water is not safe.">Qui l’acqua dei fiumi non è sicura.</h2>
-      <p data-en="The mercury measured downstream of the Kambèlè gold mines is 400 times the World Health Organization limit for drinking water.">Il mercurio misurato a valle delle miniere d’oro di Kambèlè è 400 volte il limite dell’Organizzazione Mondiale della Sanità per l’acqua potabile.</p>
+      <strong class="x400">400<i>×</i></strong>
+      <p data-en="The mercury measured downstream of the Kambèlè gold mines, compared with the World Health Organization limit for drinking water.">Il mercurio misurato a valle delle miniere d’oro di Kambèlè, rispetto al limite dell’Organizzazione Mondiale della Sanità per l’acqua potabile.</p>
+      <p class="note" data-en="0.40 mg/L against a limit of 0.001 mg/L. Source: <a href='https://eu-opensci.org/index.php/ejgeo/article/view/16540' target='_blank' rel='noopener'>European Journal of Environment and Earth Sciences, 2026</a>. A <a href='https://pmc.ncbi.nlm.nih.gov/articles/PMC11016724/' target='_blank' rel='noopener'>2024 study</a> also found lead and cadmium at levels that endanger children’s health.">0,40 mg/L contro un limite di 0,001 mg/L. Fonte: <a href="https://eu-opensci.org/index.php/ejgeo/article/view/16540" target="_blank" rel="noopener">European Journal of Environment and Earth Sciences, 2026</a>. Anche uno <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11016724/" target="_blank" rel="noopener">studio del 2024</a> ha rilevato piombo e cadmio a livelli pericolosi per la salute dei bambini.</p>
     </div>
-    <div class="dots">
-      <div class="dot-one"><i></i><span data-en="The limit">Il limite</span></div>
-      <canvas class="dot-field" role="img" aria-label="400"></canvas>
-      <span class="dot-label" data-en="The river, 400 times over">Il fiume, 400 volte tanto</span>
-    </div>
-    <p class="note" data-en="0.40 mg/L against a limit of 0.001 mg/L. Source: <a href='https://eu-opensci.org/index.php/ejgeo/article/view/16540' target='_blank' rel='noopener'>European Journal of Environment and Earth Sciences, 2026</a>. A <a href='https://pmc.ncbi.nlm.nih.gov/articles/PMC11016724/' target='_blank' rel='noopener'>2024 study</a> also found lead and cadmium at levels that endanger children’s health.">0,40 mg/L contro un limite di 0,001 mg/L. Fonte: <a href="https://eu-opensci.org/index.php/ejgeo/article/view/16540" target="_blank" rel="noopener">European Journal of Environment and Earth Sciences, 2026</a>. Anche uno <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11016724/" target="_blank" rel="noopener">studio del 2024</a> ha rilevato piombo e cadmio a livelli pericolosi per la salute dei bambini.</p>
   </section>
 
   <section class="map">
@@ -96,96 +93,107 @@
     </div>
   </section>
 
-  <section class="rig">
-    <picture><source type="image/avif" srcset="../assets/hd/trivella-1200.avif 1200w, ../assets/hd/trivella-2000.avif 2000w, ../assets/hd/trivella-3000.avif 3000w" sizes="(max-width:760px) 100vw, max(46vw, 70vh)"><img src="../assets/img/trivella.webp" srcset="../assets/img/trivella-s.webp 900w, ../assets/img/trivella.webp 1600w" sizes="(max-width:760px) 100vw, 46vw" alt="Una bambina con un secchio arancione davanti a una trivella per pozzi" width="1600" height="2400" loading="lazy"></picture>
-    <div>
-      <h2 data-en="The good water is further down.">L’acqua buona è più in basso.</h2>
-      <p data-en="A well reaches the water that rock has protected, far from what flows on the surface. Watch it being built, piece by piece.">Un pozzo raggiunge l’acqua che la roccia ha protetto, lontano da ciò che scorre in superficie. Guardalo nascere, un pezzo alla volta.</p>
+  <section class="works" id="lavori">
+    <h2 data-en="What will be built.">Che cosa si costruisce.</h2>
+    <dl>
+      <div><dt data-en="Geophysical survey">Studio geofisico</dt><dd data-en="It finds out how deep a reliable aquifer lies, and which layers of stone or soil could keep us from reaching drinking water.">Dice a che profondità si trova una falda affidabile e quali strati di pietra o di terreno potrebbero impedire di avere acqua potabile.</dd></div>
+      <div><dt data-en="Drilling">Perforazione</dt><dd data-en="Once water is found, the well is flushed clean and the PVC pipes go in, some of them perforated to let the water through. Then the submersible pump is installed.">Trovata l’acqua, il pozzo viene spurgato e si posano le tubazioni in PVC, alcune perforate per lasciar passare l’acqua. Poi si installa la pompa sommersa.</dd></div>
+      <div><dt data-en="Tower and tank">Torre e serbatoio</dt><dd data-en="A reinforced concrete tower keeps the water up high. From there a pipe brings it to the families.">Una torre in cemento armato tiene l’acqua in alto. Da lì una tubazione la porta alle famiglie.</dd></div>
+      <div><dt data-en="Solar panels">Pannelli solari</dt><dd data-en="They give the pump the steady power it needs to lift the water up to the tank.">Danno alla pompa l’energia stabile che serve per sollevare l’acqua fino al serbatoio.</dd></div>
+    </dl>
+  </section>
+
+  <section id="pozzo">
+    <div class="rig">
+      <picture><source type="image/avif" srcset="../assets/hd/trivella-1200.avif 1200w, ../assets/hd/trivella-2000.avif 2000w, ../assets/hd/trivella-3000.avif 3000w" sizes="(max-width:760px) 100vw, max(46vw, 70vh)"><img src="../assets/img/trivella.webp" srcset="../assets/img/trivella-s.webp 900w, ../assets/img/trivella.webp 1600w" sizes="(max-width:760px) 100vw, 46vw" alt="Una bambina con un secchio arancione davanti a una trivella per pozzi" width="1600" height="2400" loading="lazy"></picture>
+      <div>
+        <h2 data-en="The good water is further down.">L’acqua buona è più in basso.</h2>
+        <p data-en="A well reaches the water that rock has protected, far from what flows on the surface. Keep scrolling: go down with us.">Un pozzo raggiunge l’acqua che la roccia ha protetto, lontano da ciò che scorre in superficie. Continua a scorrere: scendi con noi.</p>
+      </div>
+    </div>
+    <div class="bore">
+      <div class="stratum s1"><div class="tex"></div><div class="stratum-copy"><h3 data-en="Red earth">Terra rossa</h3><p data-en="Laterite, the soil that colours the roads and houses of eastern Cameroon.">La laterite, il suolo che colora le strade e le case del Camerun orientale.</p></div></div>
+      <div class="stratum s2"><div class="tex"></div><div class="stratum-copy"><h3 data-en="Clay">Argilla</h3><p data-en="A dense layer that slows what seeps down from the surface.">Uno strato compatto che rallenta ciò che filtra dalla superficie.</p></div></div>
+      <div class="stratum s3"><div class="tex"></div><div class="stratum-copy"><h3 data-en="Rock">Roccia</h3><p data-en="The hardest stretch. Water travels through its fractures.">Il tratto più duro. Nelle sue fratture si muove l’acqua.</p></div></div>
+      <div class="stratum s4"><div class="tex"></div><div class="stratum-copy"><h3 data-en="Water">Acqua</h3><p data-en="The aquifer. From here, water can rise to the village.<br><br>Illustrative sequence: actual layers and depth depend on the site.">La falda. Da qui l’acqua può risalire fino al villaggio.<br><br>Sequenza illustrativa: strati e profondità reali dipendono dal sito.</p></div></div>
+      <div class="pipe" aria-hidden="true"><div class="fill"></div><div class="bit"></div></div>
     </div>
   </section>
 
-  <section class="well" id="pozzo" aria-label="Il pozzo">
-    <div class="stage">
-      <video class="film" muted playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"></video>
-      <div class="tags" aria-hidden="true">
-        <span class="tag" data-point="aquifer" data-show="62-82"><b data-en="Aquifer">Falda freatica</b></span>
-        <span class="tag" data-point="casing" data-show="100-122"><b data-en="PVC pipes">Tubazioni in PVC</b></span>
-        <span class="tag" data-point="slots" data-show="72-98 334-372"><b data-en="Perforated pipes">Tubazioni perforate</b></span>
-        <span class="tag tag-left" data-point="pump" data-show="84-99 339-378"><b data-en="Submersible pump">Pompa sommersa</b></span>
-        <span class="tag" data-point="footings" data-show="144-196"><b data-en="Footings">Plinti</b></span>
-        <span class="tag" data-point="room" data-show="152-200"><b data-en="Technical room">Locale tecnico</b></span>
-        <span class="tag" data-point="columns" data-show="158-202"><b data-en="Columns">Pilastri</b></span>
-        <span class="tag" data-point="slab" data-show="170-208"><b data-en="Slab">Soletta</b></span>
-        <span class="tag" data-point="tanks" data-show="166-206"><b data-en="Tank 3000 L">Serbatoio 3000 L</b></span>
-        <span class="tag" data-point="tanks2" data-show="176-210"><b data-en="Tank 3000 L">Serbatoio 3000 L</b></span>
-        <span class="tag" data-point="panels" data-show="184-214 253-273"><b data-en="Solar panels">Pannelli solari</b></span>
-      </div>
-      <div class="steps" role="group" aria-label="Animazione">
-        <button type="button"><i></i><span data-en="Drilling">Perforazione</span></button>
-        <button type="button"><i></i><span data-en="The parts">I pezzi</span></button>
-        <button type="button"><i></i><span data-en="The tower">La torre</span></button>
-        <button type="button"><i></i><span data-en="Solar panels">Pannelli solari</span></button>
-        <button type="button"><i></i><span data-en="To the families">Alle famiglie</span></button>
-      </div>
-      <button class="stage-play" type="button" aria-pressed="false">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="icon-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="icon-play" d="M8 5v14l11-7z"/><path class="icon-replay" d="M12 5V1.5L7 6l5 4.5V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z"/></svg>
-        <span class="sr" data-en="Play the animation">Riproduci l’animazione</span>
-      </button>
-      <p class="stage-note" data-en="3D rendering, not the final design">Rendering 3D, non è il progetto definitivo</p>
+  <section class="tank" id="serbatoio">
+    <div class="tank-head">
+      <h2 data-en="And the water rises, up to the tank.">E l’acqua risale, fino al serbatoio.</h2>
+      <p data-en="Watch the tower come together, fill with water and bring it to the families.">Guarda la torre che si compone, si riempie d’acqua e la porta alle famiglie.</p>
     </div>
-    <ol class="chapters">
-      <li class="chapter">
-        <img class="chapter-still" src="film/088.avif" alt="" width="1600" height="900" loading="lazy">
-        <div class="chapter-copy">
-          <h3 data-en="First, find the water">Prima si trova l’acqua</h3>
-          <p data-en="The geophysical survey looks for a reliable aquifer and tells us how deep to go. Then comes the drilling, the PVC pipes and the submersible pump.">Lo studio geofisico cerca una falda affidabile e dice quanto scendere. Poi si perfora, si posano le tubazioni in PVC e si installa la pompa sommersa.</p>
+    <div class="player">
+      <div class="screen">
+        <video class="film" muted playsinline controls preload="none" aria-label="Animazione 3D del serbatoio / 3D animation of the tank">
+          <source src="film/tall-hevc.mp4?v=3" type="video/mp4; codecs=&quot;hvc1.1.6.L123.B0&quot;" media="(max-width:760px)">
+          <source src="film/tall-h264.mp4?v=3" type="video/mp4; codecs=&quot;avc1.640033&quot;" media="(max-width:760px)">
+          <source src="film/wide-hevc.mp4?v=3" type="video/mp4; codecs=&quot;hvc1.1.6.L123.B0&quot;">
+          <source src="film/wide-h264.mp4?v=3" type="video/mp4; codecs=&quot;avc1.640033&quot;">
+        </video>
+        <div class="tags" aria-hidden="true">
+          <span class="tag" data-point="footings" data-show="146-196"><b data-en="Footings">Plinti</b></span>
+          <span class="tag" data-point="room" data-show="152-200"><b data-en="Technical room">Locale tecnico</b></span>
+          <span class="tag" data-point="columns" data-show="158-202"><b data-en="Columns">Pilastri</b></span>
+          <span class="tag" data-point="slab" data-show="170-208"><b data-en="Slab">Soletta</b></span>
+          <span class="tag" data-point="tanks" data-show="166-206 436-452"><b data-en="Tank 3000 L">Serbatoio 3000 L</b></span>
+          <span class="tag" data-point="tanks2" data-show="176-210 436-450"><b data-en="Tank 3000 L">Serbatoio 3000 L</b></span>
+          <span class="tag" data-point="panels" data-show="184-214 253-271"><b data-en="Solar panels">Pannelli solari</b></span>
         </div>
-      </li>
-      <li class="chapter">
-        <img class="chapter-still" src="film/190.avif" alt="" width="1600" height="900" loading="lazy">
-        <div class="chapter-copy">
-          <h3 data-en="Then come the parts">Poi arrivano i pezzi</h3>
-          <p data-en="Four footings, the technical room, reinforced concrete columns, two 3,000-litre tanks and the solar panels.">Quattro plinti, il locale tecnico, i pilastri in cemento armato, due serbatoi da 3.000 litri e i pannelli solari.</p>
+        <p class="screen-note" data-en="3D rendering, not the final design">Rendering 3D, non è il progetto definitivo</p>
+        <div class="controls">
+          <button class="restart" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V1.5L7 6l5 4.5V7a5.5 5.5 0 1 1-5.5 5.5h-2A7.5 7.5 0 1 0 12 5z"/></svg>
+            <span class="sr" data-en="Restart">Ricomincia</span>
+          </button>
+          <button class="play" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="icon-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/><path class="icon-play" d="M8 5v14l11-7z"/></svg>
+            <span class="sr name-play" data-en="Play">Riproduci</span><span class="sr name-pause" data-en="Pause">Pausa</span>
+          </button>
         </div>
-      </li>
-      <li class="chapter">
-        <img class="chapter-still" src="film/234.avif" alt="" width="1600" height="900" loading="lazy">
-        <div class="chapter-copy">
-          <h3 data-en="And it becomes a well">E diventa un pozzo</h3>
-          <p data-en="Every part finds its place. The finished tower will stand at least nine metres tall.">Ogni parte trova il suo posto. La torre finita sarà alta almeno nove metri.</p>
-        </div>
-      </li>
-      <li class="chapter">
-        <img class="chapter-still" src="film/384.avif" alt="" width="1600" height="900" loading="lazy">
-        <div class="chapter-copy">
-          <h3 data-en="The sun lifts the water">Il sole fa salire l’acqua</h3>
-          <p data-en="The panels power the pump. Water passes through the perforated pipes and is lifted to the tank in the tower.">I pannelli danno energia alla pompa. L’acqua passa dalle tubazioni perforate e viene sollevata fino al serbatoio della torre.</p>
-        </div>
-      </li>
-      <li class="chapter">
-        <img class="chapter-still" src="film/474.avif" alt="" width="1600" height="900" loading="lazy">
-        <div class="chapter-copy">
-          <h3 data-en="And it reaches the families">E arriva alle famiglie</h3>
-          <p data-en="A pipe from the tower lets families use the drinking water. It will be safe to drink after the laboratory tests.">Dalla torre, una tubazione permette alle famiglie di usare l’acqua potabile. Sarà bevibile dopo le analisi di laboratorio.</p>
-        </div>
-      </li>
+      </div>
+    </div>
+    <ol class="steps">
+        <li>
+          <h3 data-en="The parts">I pezzi</h3>
+          <p data-en="Footings, technical room, reinforced concrete columns, two 3,000-litre tanks and the solar panels.">Plinti, locale tecnico, pilastri in cemento armato, due serbatoi da 3.000 litri e i pannelli solari.</p>
+        </li>
+        <li>
+          <h3 data-en="The tower">La torre</h3>
+          <p data-en="Every part finds its place, from the footings to the roof. The finished tower is at least 9 metres tall.">Ogni parte trova il suo posto, dai plinti alla copertura. La torre finita è alta almeno 9 metri.</p>
+        </li>
+        <li>
+          <h3 data-en="The sun">Il sole</h3>
+          <p data-en="The solar panels on the roof power the submersible pump down in the well.">I pannelli solari sulla copertura danno energia alla pompa sommersa, in fondo al pozzo.</p>
+        </li>
+        <li>
+          <h3 data-en="Water rises">L’acqua sale</h3>
+          <p data-en="The pump lifts the water up the tower, where it is stored until it is needed.">La pompa solleva l’acqua in cima alla torre, dove resta pronta per quando serve.</p>
+        </li>
+        <li>
+          <h3 data-en="Water flows out">L’acqua esce</h3>
+          <p data-en="A pipe brings the water down from the tower for the families to use.">Una tubazione fa scendere l’acqua dalla torre, a disposizione delle famiglie.</p>
+        </li>
     </ol>
   </section>
 
-  <section class="sheet" id="scheda">
+  <section class="sheet" id="dettagli">
     <figure>
       <img src="img/torre-1200.avif" srcset="img/torre-800.avif 800w, img/torre-1200.avif 1200w, img/torre-1800.avif 1800w" sizes="(max-width:760px) 100vw, 42vw" alt="Rendering della torre blu con i due serbatoi, la scala, la copertura e i pannelli solari" width="1800" height="2400" loading="lazy">
     </figure>
     <div>
-      <h2 data-en="The well in numbers">Il pozzo in numeri</h2>
+      <h2 data-en="The tank in detail">Il serbatoio nel dettaglio</h2>
       <dl>
         <div><dt data-en="Tower height">Altezza della torre</dt><dd data-en="At least 9 metres">Almeno 9 metri</dd></div>
-        <div><dt data-en="Water stored">Acqua raccolta</dt><dd data-en="6,000 litres, in two tanks of 3,000">6.000 litri, in due serbatoi da 3.000</dd></div>
+        <div><dt data-en="Water stored">Acqua raccolta</dt><dd data-en="6,000 litres, in two tanks">6.000 litri, in due serbatoi</dd></div>
         <div><dt data-en="Footprint">Pianta</dt><dd data-en="2.5 × 2.5 metres between axes">2,5 × 2,5 metri tra gli assi</dd></div>
-        <div><dt data-en="Structure">Struttura</dt><dd data-en="Reinforced concrete on four 1.2-metre footings">Cemento armato, su quattro plinti da 1,20 metri</dd></div>
+        <div><dt data-en="Foundations">Fondazioni</dt><dd data-en="Four footings, 1.2 metres each">Quattro plinti da 1,20 metri</dd></div>
+        <div><dt data-en="Structure">Struttura</dt><dd data-en="Reinforced concrete columns and slabs">Pilastri e solette in cemento armato</dd></div>
+        <div><dt data-en="Materials">Materiali</dt><dd data-en="42.5 cement, F500 steel bars of 12 and 10 mm">Cemento 42,5, ferri F500 da 12 e 10 mm</dd></div>
+        <div><dt data-en="At the base">Alla base</dt><dd data-en="Technical room">Locale tecnico</dd></div>
         <div><dt data-en="Power">Energia</dt><dd data-en="Solar panels on the roof">Pannelli solari sulla copertura</dd></div>
-        <div><dt data-en="Pump">Pompa</dt><dd data-en="Submersible, powered by the solar panels">Sommersa, alimentata dai pannelli solari</dd></div>
-        <div><dt data-en="Depth">Profondità</dt><dd data-en="To be set by the geophysical survey">La stabilirà lo studio geofisico</dd></div>
         <div><dt data-en="Drinking water">Acqua potabile</dt><dd data-en="Only after laboratory tests">Solo dopo le analisi di laboratorio</dd></div>
       </dl>
       <p class="sheet-note" data-en="<strong>What you see here is a computer rendering, not the finished design.</strong> We made it from the project drawings to show how the well really works. Shapes, colours, ground layers and depth may change once the survey and the final drawings are done."><strong>Quella che vedi è un’immagine realizzata al computer, non il progetto definitivo.</strong> L’abbiamo costruita dai disegni di progetto per mostrare come funziona davvero il pozzo. Forme, colori, strati del terreno e profondità potranno cambiare dopo lo studio e i disegni finali.</p>
@@ -198,21 +206,18 @@
   </section>
 
   <section class="gifts">
-    <article class="gift gift-pulita">
+    <div class="gift g1">
       <figure class="rv"><picture><source type="image/avif" srcset="../assets/hd/pulita-900.avif 900w, ../assets/hd/pulita-1500.avif 1500w, ../assets/hd/pulita-2400.avif 2400w" sizes="(max-width:760px) 86vw, 40vw"><img src="../assets/img/pulita.webp" srcset="../assets/img/pulita-s.webp 800w, ../assets/img/pulita.webp 1400w" sizes="(max-width:760px) 86vw, 40vw" alt="Un bambino si lava le mani sotto un getto d’acqua" width="1400" height="2100" loading="lazy"></picture></figure>
-      <h3 data-en="Clean water">Acqua pulita</h3>
-      <p data-en="To drink, to cook, to wash. A water point for the village, instead of the river.">Per bere, cucinare, lavarsi. Un punto d’acqua per il villaggio, al posto del fiume.</p>
-    </article>
-    <article class="gift gift-salute">
+      <div><h3 data-en="Clean water">Acqua pulita</h3><p data-en="To drink, to cook, to wash. A water point for the village, instead of the river.">Per bere, cucinare, lavarsi. Un punto d’acqua per il villaggio, al posto del fiume.</p></div>
+    </div>
+    <div class="gift g2">
       <figure class="rv"><picture><source type="image/avif" srcset="../assets/hd/salute-900.avif 900w, ../assets/hd/salute-1500.avif 1500w, ../assets/hd/salute-2400.avif 2400w" sizes="(max-width:760px) 86vw, 40vw"><img src="../assets/img/salute.webp" srcset="../assets/img/salute-s.webp 800w, ../assets/img/salute.webp 1400w" sizes="(max-width:760px) 86vw, 40vw" alt="Una bambina beve dal rubinetto" width="1400" height="2098" loading="lazy"></picture></figure>
-      <h3 data-en="Health">Salute</h3>
-      <p data-en="Children are the most exposed to contaminated water. They are the first a well protects.">I bambini sono i più esposti all’acqua contaminata. Sono i primi che un pozzo protegge.</p>
-    </article>
-    <article class="gift gift-speranza">
+      <div><h3 data-en="Health">Salute</h3><p data-en="Children are the most exposed to contaminated water. They are the first a well protects.">I bambini sono i più esposti all’acqua contaminata. Sono i primi che un pozzo protegge.</p></div>
+    </div>
+    <div class="gift g3">
       <figure class="rv"><picture><source type="image/avif" srcset="../assets/hd/speranza-1200.avif 1200w, ../assets/hd/speranza-2000.avif 2000w, ../assets/hd/speranza-3200.avif 3200w" sizes="(max-width:760px) 100vw, 66vw"><img src="../assets/img/speranza.webp" srcset="../assets/img/speranza-s.webp 900w, ../assets/img/speranza.webp 1800w" sizes="(max-width:760px) 100vw, 66vw" alt="Bambini attorno a una pompa d’acqua in un villaggio" width="1800" height="1200" loading="lazy"></picture></figure>
-      <h3 data-en="Hope">Speranza</h3>
-      <p data-en="A well belongs to everyone who uses it. It is a place where the village meets.">Un pozzo è di tutti quelli che lo usano. È un luogo in cui il villaggio si incontra.</p>
-    </article>
+      <div><h3 data-en="Hope">Speranza</h3><p data-en="A well belongs to everyone who uses it. It is a place where the village meets.">Un pozzo è di tutti quelli che lo usano. È un luogo in cui il villaggio si incontra.</p></div>
+    </div>
   </section>
 
   <section class="close">
@@ -227,11 +232,12 @@
 <footer>
   <a class="brand" href="#inizio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c6 8 10 13 10 18a10 10 0 0 1-20 0C6 15 10 10 16 2z"/></svg><span>Acqua per la vita</span></a>
   <div>
-    <p data-en="The images and animation of the well are 3D renderings made to explain the project. They do not show a finished or approved work.">Le immagini e l’animazione del pozzo sono rendering 3D realizzati per spiegare il progetto. Non mostrano un’opera finita o approvata.</p>
+    <p data-en="The images and animation of the tower are 3D renderings made to explain the project. They do not show a finished or approved work.">Le immagini e l’animazione della torre sono rendering 3D realizzati per spiegare il progetto. Non mostrano un’opera finita o approvata.</p>
     <p data-en="Stock photographs: they do not show Kambèlè or the people involved in the project. Photos by Achor David, Jeff Ackley, Noah Grossenbacher, Richard Nyoni, Clay Banks, Elham Abdi, Gabriella Clare Marino, Cristian Palmer and other authors on Pexels and Unsplash.">Fotografie di repertorio: non ritraggono Kambèlè né le persone coinvolte nel progetto. Foto di Achor David, Jeff Ackley, Noah Grossenbacher, Richard Nyoni, Clay Banks, Elham Abdi, Gabriella Clare Marino, Cristian Palmer e altri autori su Pexels e Unsplash.</p>
     <p data-en="Map data: Natural Earth.">Dati della mappa: Natural Earth.</p>
   </div>
 </footer>
-<script src="main.js?v=13"></script>
+<script src="../assets/main.js?v=3"></script>
+<script src="player.js?v=14"></script>
 </body>
 </html>

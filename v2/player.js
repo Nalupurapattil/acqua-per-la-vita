@@ -1,5 +1,5 @@
 /**
- * Acqua per la vita, version 3: the player of the tank film. Everything else on
+ * Acqua per la vita, version 2: the player of the tank film. Everything else on
  * the page runs on ../assets/main.js, shared with version 1.
  *
  * The film starts every time the reader scrolls to it, plays once and rests on its
@@ -11,7 +11,7 @@
   'use strict';
 
   /** Changes with every new version of the film; keep it equal to ?v= in index.html. */
-  const FILM_VERSION = 2;
+  const FILM_VERSION = 3;
   /** Share of the picture that must be on screen for the film to start by itself. */
   const START_SHARE = 0.6;
   /** Below this share the film pauses. */
@@ -28,8 +28,7 @@
   const player = find('.player');
   const screenBox = find('.screen');
   const film = find('.film');
-  const seek = find('.seek input');
-  const steps = findAll('.steps li').map((item) => ({ item, button: item.querySelector('button'), bar: item.querySelector('i') }));
+  const steps = findAll('.steps li');
   const tags = findAll('.tag').map((element) => ({
     element,
     name: element.firstElementChild,
@@ -62,8 +61,6 @@
     film.load();
     fetch(`film/${shape}.json?v=${FILM_VERSION}`).then((response) => response.json()).then((data) => {
       timing = { ...data, shape };
-      seek.max = data.duration;
-      find('.total').textContent = clock(data.duration);
       showMoment(film.currentTime);
     }).catch(() => { /* Without the timing file the film still plays, only without names and steps. */ });
   }
@@ -93,10 +90,11 @@
     else play();
   }
 
-  /** Jumps to a moment, in seconds. */
-  function goTo(seconds) {
-    film.currentTime = seconds;
-    showMoment(seconds);
+  /** Plays the film from the beginning. */
+  function restart() {
+    pausedByReader = false;
+    film.currentTime = 0;
+    play();
   }
 
   /** Keeps the button in line with what the film is doing. */
@@ -105,25 +103,14 @@
     player.classList.toggle('ended', film.ended);
   }
 
-  /** Writes seconds as minutes and seconds. */
-  function clock(seconds) {
-    const whole = Math.floor(seconds);
-    return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`;
-  }
-
-  /** Shows the position, step and part names that belong to a moment of the film. */
+  /** Shows the step and part names that belong to a moment of the film. */
   function showMoment(seconds) {
     if (!timing) return;
     const { starts, duration, rate, pictures } = timing;
-    seek.value = seconds;
-    seek.setAttribute('aria-valuetext', clock(seconds));
-    seek.style.setProperty('--done', `${clamp(seconds / duration) * 100}%`);
-    find('.now').textContent = clock(seconds);
     const begun = seconds > 0;
-    steps.forEach(({ item, bar }, index) => {
+    steps.forEach((step, index) => {
       const end = starts[index + 1] ?? duration;
-      item.classList.toggle('on', begun && seconds >= starts[index] && (seconds < end || end === duration));
-      bar.style.setProperty('--done', clamp((seconds - starts[index]) / (end - starts[index])));
+      step.classList.toggle('on', begun && seconds >= starts[index] && (seconds < end || end === duration));
     });
     // The timing file says which rendered picture is on screen; names are tied to pictures.
     const sample = Math.min(seconds * rate, pictures.length - 1);
@@ -188,24 +175,7 @@
   film.addEventListener('seeked', () => { showState(); showMoment(film.currentTime); });
   film.addEventListener('click', toggle);
   find('.play').addEventListener('click', toggle);
-  seek.addEventListener('input', () => goTo(Number(seek.value)));
-  steps.forEach(({ button }, index) => button.addEventListener('click', () => {
-    if (!timing) return;
-    pausedByReader = false;
-    goTo(timing.starts[index] + 0.02);
-    play();
-    // On phones the list is below the picture: bring the picture back.
-    if (screenBox.getBoundingClientRect().top < 0) screenBox.scrollIntoView({ block: 'center', behavior: prefersStill ? 'auto' : 'smooth' });
-  }));
-
-  const fullButton = find('.full');
-  // iPhones only allow the video itself to fill the screen, not the whole player.
-  if (!player.requestFullscreen && !film.webkitEnterFullscreen) fullButton.hidden = true;
-  fullButton.addEventListener('click', () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else if (player.requestFullscreen) player.requestFullscreen().catch(() => { /* Refused by the browser: the film stays where it is. */ });
-    else film.webkitEnterFullscreen();
-  });
+  find('.restart').addEventListener('click', restart);
 
   narrow.addEventListener('change', changeShape);
   addEventListener('resize', () => showMoment(film.currentTime));

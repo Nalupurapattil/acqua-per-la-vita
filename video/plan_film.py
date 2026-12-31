@@ -1,11 +1,11 @@
 """Plans a website film: which picture is on screen at every moment.
 
-Two films come from the same pictures: "well" (version 2) shows everything from
-the drilling to the tap, "tank" (version 3) only the tower: building it, filling
-the tanks and the running tap. The whole film follows one smooth speed curve along the Blender timeline. It
-slows where the camera travels far and where a step has something to read, but
-never stops. Writes the plan for MakeFilm.swift and the timing file with which
-the page places its labels.
+Two films come from the same pictures: "well" (git tag v2-well-film) shows
+everything from the drilling to the tap, "tank" (on the site) only the tower:
+building it, filling the tanks and the running tap. A film follows one smooth
+speed curve along the Blender timeline. It slows where the camera travels far
+and where a step has something to read, but never stops. Writes the plan for
+MakeFilm.swift and the timing file with which the page places its labels.
 
 Usage:
     python3 video/plan_film.py PICTURES TAP_PICTURES LABELS.json PLAN.txt TIMING.json [well|tank]
