@@ -191,6 +191,11 @@ def picture_times():
     return times
 
 
+def picture_name(number):
+    """File name of a picture: 142, or 142.25 for one rendered in between."""
+    return f'{number:03d}' if isinstance(number, int) else f'{number:06.2f}'
+
+
 def slide_in(part, window, closed, opened):
     """Lowers a pipe the last metres into the hole."""
     start, end = window

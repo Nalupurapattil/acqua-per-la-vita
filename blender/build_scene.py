@@ -81,7 +81,7 @@ def parse_arguments():
     parser.add_argument('--size', default='1600x900')
     parser.add_argument('--percent', type=int, default=100)
     parser.add_argument('--samples', type=int, default=48)
-    parser.add_argument('--frames', default='all', help='picture numbers, for example 0,30,60 or 0-120')
+    parser.add_argument('--frames', default='all', help='picture numbers, for example 0,30,60 or 0-120; 142.25 lies between two pictures')
     parser.add_argument('--format', default='PNG', choices=['PNG', 'AVIF', 'WEBP'])
     parser.add_argument('--quality', type=int, default=60)
     parser.add_argument('--shift', type=float, default=0.0, help='moves the subject sideways, as a share of the frame')
@@ -111,12 +111,14 @@ def main():
         first, last = (int(v) for v in options.frames.split('-'))
         frames = range(first, last + 1)
     else:
-        frames = [int(v) for v in options.frames.split(',')]
+        frames = [float(v) if '.' in v else int(v) for v in options.frames.split(',')]
     for frame in frames:
-        path = os.path.join(options.out, f'{frame:03d}.{options.format.lower()}')
+        path = os.path.join(options.out, f'{animation.picture_name(frame)}.{options.format.lower()}')
         if os.path.exists(path):
             continue  # lets an interrupted render continue where it stopped
-        scene.frame_set(int(times[frame]), subframe=times[frame] % 1)
+        whole = int(frame)
+        time = times[whole] + (times[min(whole + 1, len(times) - 1)] - times[whole]) * (frame - whole)
+        scene.frame_set(int(time), subframe=time % 1)
         scene.render.filepath = path
         bpy.ops.render.render(write_still=True)
 
