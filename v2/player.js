@@ -11,7 +11,7 @@
   'use strict';
 
   /** Changes with every new version of the film; keep it equal to ?v= in index.html. */
-  const FILM_VERSION = 3;
+  const FILM_VERSION = 4;
   /** Share of the picture that must be on screen for the film to start by itself. */
   const START_SHARE = 0.6;
   /** Below this share the film pauses. */
@@ -32,6 +32,7 @@
   const tags = findAll('.tag').map((element) => ({
     element,
     name: element.firstElementChild,
+    prefersLeft: element.classList.contains('tag-left'),
     point: element.dataset.point,
     ranges: element.dataset.show.split(' ').map((range) => range.split('-').map(Number)),
   }));
@@ -133,7 +134,7 @@
     box.x = (width - box.width) * cropX;
     box.y = (height - box.height) * cropY;
     const whole = Math.floor(picture);
-    for (const { element, name, point, ranges } of tags) {
+    for (const { element, name, prefersLeft, point, ranges } of tags) {
       const track = timing.points[point];
       const here = track[whole];
       const next = track[Math.min(whole + 1, track.length - 1)];
@@ -144,8 +145,9 @@
         && ranges.some(([from, to]) => picture >= from && picture <= to);
       element.classList.toggle('on', visible);
       if (!visible) continue;
-      // Near the right edge a name moves to the other side of its dot.
-      element.classList.toggle('tag-left', x > width - name.offsetWidth - LABEL_REACH[timing.shape]);
+      // Near an edge a name moves to the other side of its dot.
+      const room = name.offsetWidth + LABEL_REACH[timing.shape];
+      element.classList.toggle('tag-left', prefersLeft ? x >= room : x > width - room);
       element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
     }
   }

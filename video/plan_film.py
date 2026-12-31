@@ -1,8 +1,8 @@
 """Plans a website film: which picture is on screen at every moment.
 
 Two films come from the same pictures: "well" (git tag v2-well-film) shows
-everything from the drilling to the tap, "tank" (on the site) only the tower:
-building it, filling the tanks and the running tap. A film follows one smooth
+everything from the drilling to the tap, "tank" (on the site) leaves out
+the drilling: building the tower, the water rising from underground, the tap. A film follows one smooth
 speed curve along the Blender timeline. It slows where the camera travels far
 and where a step has something to read, but never stops. Writes the plan for
 MakeFilm.swift and the timing file with which the page places its labels.
@@ -29,20 +29,17 @@ TAP_FROM_PICTURE, LAST_PICTURE = 458, 474
 # Preferred speed of the well film, in timeline frames per second: (timeline frame, speed).
 WELL_SPEEDS = ((0, 3.5), (3, 3.5), (16, 3.2), (27, 4.0), (35, 8.0), (62, 8.0), (72, 7.0), (86, 7.5), (108, 8.5), (160, 8.0), (170, 6.0), (184, 6.0))
 # The tank film gives the filling of the tanks more time.
-TANK_SPEEDS = ((38, 5.0), (58, 5.5), (62, 7.0), (72, 6.5), (86, 7.0), (106, 7.0), (150, 5.0), (156, 3.6), (170, 3.6), (174, 5.0))
+TANK_SPEEDS = ((38, 5.0), (58, 5.5), (62, 7.0), (72, 6.5), (86, 7.0), (106, 7.0), (112, 8.0), (124, 7.0), (133, 5.5), (142, 6.5), (150, 5.0), (156, 3.6), (170, 3.6), (174, 5.0))
 # steps: first picture of each step of the story.
 # parts: stretches of pictures that are played; the film dissolves from one to the next.
 #        In the well film the drill is pulled out within three pictures, which looks like
 #        a cut, so it dissolves from the deepest point to the open hole.
-# ease: seconds in which the picture slows down before a dissolve and speeds up after it.
 FILMS = {
     'well': {'steps': (0, 95, 192, 236, 431), 'parts': ((0, 58), (68, TAP_FROM_PICTURE)),
-             'speeds': WELL_SPEEDS, 'dissolve': 0.6, 'ease': 0.0},
-    'tank': {'steps': (140, 192, 236, 421, 450), 'parts': ((140, 272), (420, TAP_FROM_PICTURE)),
-             'speeds': TANK_SPEEDS, 'dissolve': 0.9, 'ease': 0.7},
+             'speeds': WELL_SPEEDS, 'dissolve': 0.6},
+    'tank': {'steps': (140, 192, 236, 356, 450), 'parts': ((140, TAP_FROM_PICTURE),),
+             'speeds': TANK_SPEEDS},
 }
-# Slowest share of the normal speed next to a dissolve.
-EASED_SPEED = 0.15
 # Moments to look at: (timeline frame, speed there, timeline frames around it).
 SLOW_MOMENTS = ((28, 1.3, 1.6), (64.5, 1.6, 2.6), (87.5, 1.7, 2.2))
 # Fastest travel that is still comfortable to watch, in picture heights per second.
@@ -132,30 +129,22 @@ def main():
     with open(os.path.join(HERE, 'motion.json'), encoding='utf-8') as file:
         speed_at = speed_curve(times, json.load(file), film['speeds'])
 
-    def play(first, last, ease_in, ease_out):
+    def play(first, last):
         """Adds every video frame between two pictures."""
         now = times[first]
         while now < times[last]:
             index = bisect.bisect_right(times, now) - 1
             position = index + (now - times[index]) / (times[index + 1] - times[index])
             add(pictures, position, LAST_PICTURE, position)
-            speed = speed_at(now)
-            eased = 1.0
-            # Half the easing time's distance, as the speed falls about evenly to almost zero.
-            reach = speed * film['ease'] / 2
-            if ease_in and reach:
-                eased = min(eased, math.sqrt((now - times[first]) / reach))
-            if ease_out and reach:
-                eased = min(eased, math.sqrt((times[last] - now) / reach))
-            now += speed * max(eased, EASED_SPEED) / FRAMES_PER_SECOND
+            now += speed_at(now) / FRAMES_PER_SECOND
 
     parts = film['parts']
-    dissolve_frames = round(film['dissolve'] * FRAMES_PER_SECOND)
     for number, (first, last) in enumerate(parts):
-        play(first, last, ease_in=number > 0, ease_out=number + 1 < len(parts))
+        play(first, last)
         if number + 1 == len(parts):
             break
         following = parts[number + 1][0]
+        dissolve_frames = round(film['dissolve'] * FRAMES_PER_SECOND)
         for frame in range(dissolve_frames):
             way = (frame + 1) / (dissolve_frames + 1)
             amount = way * way * (3 - 2 * way)
