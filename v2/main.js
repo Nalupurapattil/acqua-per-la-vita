@@ -8,7 +8,7 @@
   'use strict';
 
   /** Changes with every new version of the film, so browsers fetch it again. */
-  const FILM_VERSION = 1;
+  const FILM_VERSION = 2;
   /** Share of the section that must be on screen for the film to run. */
   const FILM_VISIBLE_SHARE = 0.4;
   const HEVC = 'video/mp4; codecs="hvc1.1.6.L123.B0"';
